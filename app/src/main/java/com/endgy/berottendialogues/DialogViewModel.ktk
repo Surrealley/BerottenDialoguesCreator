@@ -1,0 +1,43 @@
+package com.endgy.berottendialogues
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+
+class DialogViewModel : ViewModel() {
+
+    private val gson = Gson()
+
+    var dialogList by mutableStateOf(listOf<DialogData>())
+        private set
+
+    // For creating a new dialog entry
+    var currentDialog by mutableStateOf(DialogData())
+        private set
+
+    fun updateCurrentDialog(newValue: DialogData) {
+        currentDialog = newValue
+    }
+
+    fun addDialog() {
+        dialogList = dialogList + currentDialog
+        currentDialog = DialogData()
+    }
+
+    fun removeDialog(index: Int) {
+        dialogList = dialogList.toMutableList().also { it.removeAt(index) }
+    }
+
+    fun toJson(): String {
+        return gson.toJson(dialogList)
+    }
+
+    fun loadFromJson(json: String) {
+        val type = object : TypeToken<List<DialogData>>() {}.type
+        val parsed = gson.fromJson<List<DialogData>>(json, type)
+        dialogList = parsed ?: emptyList()
+    }
+}
