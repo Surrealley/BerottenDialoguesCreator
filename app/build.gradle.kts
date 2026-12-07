@@ -47,7 +47,6 @@ kotlin {
     }
 }
 dependencies {
-    implementation(libs.gson)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 

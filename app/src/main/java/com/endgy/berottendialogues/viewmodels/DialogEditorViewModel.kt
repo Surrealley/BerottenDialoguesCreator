@@ -1,6 +1,6 @@
 package com.endgy.berottendialogues.viewmodels
 
-import DialogItemModel
+import com.endgy.berottendialogues.data.DialogItemModel
 import androidx.lifecycle.ViewModel
 import com.endgy.berottendialogues.data.AdditionalFieldItem
 import com.endgy.berottendialogues.data.DialogType
@@ -101,9 +101,9 @@ class DialogEditorViewModel : ViewModel() {
             }
             state.copy(
                 isAdditionalMenuExpanded = false,
-                characterDialog = if (updatedItem is DialogItemModel.Character) updatedItem else state.characterDialog,
-                imageDialog = if (updatedItem is DialogItemModel.Image) updatedItem else state.imageDialog,
-                playerDialog = if (updatedItem is DialogItemModel.Player) updatedItem else state.playerDialog
+                characterDialog = updatedItem as? DialogItemModel.Character ?: state.characterDialog,
+                imageDialog = updatedItem as? DialogItemModel.Image ?: state.imageDialog,
+                playerDialog = updatedItem as? DialogItemModel.Player ?: state.playerDialog
             )
         }
     }
@@ -116,9 +116,9 @@ class DialogEditorViewModel : ViewModel() {
             }
             val updatedItem = current.withAdditionalFields(updatedFields)
             state.copy(
-                characterDialog = if (updatedItem is DialogItemModel.Character) updatedItem else state.characterDialog,
-                imageDialog = if (updatedItem is DialogItemModel.Image) updatedItem else state.imageDialog,
-                playerDialog = if (updatedItem is DialogItemModel.Player) updatedItem else state.playerDialog
+                characterDialog = updatedItem as? DialogItemModel.Character ?: state.characterDialog,
+                imageDialog = updatedItem as? DialogItemModel.Image ?: state.imageDialog,
+                playerDialog = updatedItem as? DialogItemModel.Player ?: state.playerDialog
             )
         }
     }
@@ -129,9 +129,9 @@ class DialogEditorViewModel : ViewModel() {
             val updatedFields = current.additionalFields.filterNot { it.id == fieldId }
             val updatedItem = current.withAdditionalFields(updatedFields)
             state.copy(
-                characterDialog = if (updatedItem is DialogItemModel.Character) updatedItem else state.characterDialog,
-                imageDialog = if (updatedItem is DialogItemModel.Image) updatedItem else state.imageDialog,
-                playerDialog = if (updatedItem is DialogItemModel.Player) updatedItem else state.playerDialog
+                characterDialog = updatedItem as? DialogItemModel.Character ?: state.characterDialog,
+                imageDialog = updatedItem as? DialogItemModel.Image ?: state.imageDialog,
+                playerDialog = updatedItem as? DialogItemModel.Player ?: state.playerDialog
             )
         }
     }

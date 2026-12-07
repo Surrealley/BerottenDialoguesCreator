@@ -1,8 +1,7 @@
-package com.endgy.berottendialogues
-
-import DialogItemModel
 import android.content.Context
 import android.net.Uri
+import com.endgy.berottendialogues.data.DialogFileWrapper
+import com.endgy.berottendialogues.data.DialogItemModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -13,11 +12,13 @@ class DialogFileStorage(private val context: Context) {
         prettyPrint = true
         ignoreUnknownKeys = true
         encodeDefaults = true
+        classDiscriminator = "type"
     }
 
     suspend fun saveDialogsToUri(uri: Uri, dialogs: List<DialogItemModel>) =
         withContext(Dispatchers.IO) {
-            val jsonString = json.encodeToString(dialogs)
+            val payload = DialogFileWrapper(dialogs = dialogs)
+            val jsonString = json.encodeToString(payload)
             context.contentResolver.openOutputStream(uri, "wt")?.use { outputStream ->
                 outputStream.bufferedWriter(Charsets.UTF_8).use { writer ->
                     writer.write(jsonString)
@@ -33,6 +34,6 @@ class DialogFileStorage(private val context: Context) {
                 }
             } ?: error("Не удалось открыть файл для чтения")
 
-            json.decodeFromString<List<DialogItemModel>>(jsonString)
+            json.decodeFromString<DialogFileWrapper>(jsonString).dialogs
         }
 }

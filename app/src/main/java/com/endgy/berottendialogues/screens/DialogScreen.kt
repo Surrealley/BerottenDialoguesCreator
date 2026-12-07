@@ -1,7 +1,6 @@
 package com.endgy.berottendialogues.screens
 
-import DialogItemModel
-import android.app.Dialog
+import com.endgy.berottendialogues.data.DialogItemModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,12 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -28,16 +24,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.endgy.berottendialogues.data.AdditionalCharacterData
 import com.endgy.berottendialogues.data.AdditionalImageData
@@ -67,16 +58,20 @@ fun DialogScreen(
         ) {
             Text(
                 text = if (uiState.editingItemId == null) "Новая реплика" else "Редактирование",
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.titleMedium
             )
-            Row {
-                OutlinedButton(onClick = onCancel) {
-                    Text("Отмена")
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Button(onClick = { onSave(uiState.activeItem) }) {
-                    Text("Сохранить")
-                }
+
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            OutlinedButton(onClick = onCancel) {
+                Text("Отмена")
+            }
+            Button(onClick = { onSave(uiState.activeItem) }) {
+                Text("Сохранить")
             }
         }
 
@@ -108,12 +103,14 @@ fun DialogScreen(
                     onChange = viewModel::updateCharacterDialog
                 )
             }
+
             DialogType.Image -> {
                 ImageDialogFields(
                     state = uiState.imageDialog,
                     onChange = viewModel::updateImageDialog
                 )
             }
+
             DialogType.Player -> {
                 PlayerDialogFields(
                     state = uiState.playerDialog,
@@ -160,8 +157,8 @@ fun DialogScreen(
                     .drawBehind {
                         drawLine(
                             color = Color.Black,
-                            start = Offset(-10f, 0f),
-                            end = Offset(-10f, size.height),
+                            start = Offset(-25f, 0f),
+                            end = Offset(-25f, size.height),
                             strokeWidth = 5f
                         )
                     }

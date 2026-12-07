@@ -1,6 +1,8 @@
 package com.endgy.berottendialogues.screens
 
-import DialogItemModel
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,9 +15,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.endgy.berottendialogues.data.DialogItemModel
 import com.endgy.berottendialogues.viewmodels.DialogEditorViewModel
 import com.endgy.berottendialogues.viewmodels.DialogListViewModel
 
@@ -43,8 +48,58 @@ fun DialogListScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
+    val createDocumentLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri: Uri? ->
+        if (uri != null) {
+            viewModel.exportToJson(uri)
+        }
+    }
+
+    val openDocumentLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            viewModel.importFromJson(uri)
+        }
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        topBar = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        onClick = { createDocumentLauncher.launch("quest_dialog.json") },
+                        enabled = !uiState.isBusy,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Сохранить JSON")
+                    }
+                    OutlinedButton(
+                        onClick = { openDocumentLauncher.launch(arrayOf("application/json", "text/*")) },
+                        enabled = !uiState.isBusy,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Загрузить JSON")
+                    }
+                }
+                if (uiState.statusMessage != null) {
+                    Text(
+                        text = uiState.statusMessage.orEmpty(),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
+                }
+            }
+        },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddClick) {
                 Text("+")
@@ -124,11 +179,11 @@ fun DialogListScreen(
         }
     }
 }
-
 @Composable
 fun DialogFlowRoot(
     listViewModel: DialogListViewModel = viewModel(),
-    editorViewModel: DialogEditorViewModel = viewModel()
+    editorViewModel: DialogEditorViewModel = viewModel(),
+    modifier: Modifier = Modifier
 ) {
     var isEditingScreen by remember { mutableStateOf(false) }
 
@@ -139,7 +194,8 @@ fun DialogFlowRoot(
                 listViewModel.saveDialog(savedItem)
                 isEditingScreen = false
             },
-            onCancel = { isEditingScreen = false }
+            onCancel = { isEditingScreen = false },
+            modifier = modifier
         )
     } else {
         DialogListScreen(
@@ -151,7 +207,8 @@ fun DialogFlowRoot(
             onEditClick = { item ->
                 editorViewModel.loadItemForEdit(item)
                 isEditingScreen = true
-            }
+            },
+            modifier = modifier
         )
     }
 }

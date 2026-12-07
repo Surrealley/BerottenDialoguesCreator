@@ -1,33 +1,28 @@
 package com.endgy.berottendialogues.data
 
-sealed class AdditionalDataModel{
-
-}
 enum class AdditionalCharacterData{
-    pos,
-    state,
+    position,
+    container,
     flash,
-    cameraShake,
-    characterFlash,
-    playerFlash,
-    distanceToChar,
-    characterEnter
+    camera_shake,
+    character_flash,
+    player_flash,
+    distance_to_Char,
+    character_enter
 }
 enum class AdditionalImageData{
-    pos,
-    state,
+    position,
+    container,
     flash,
-    cameraShake,
-    characterFlash,
-    playerFlash,
-    distanceToChar,
+    camera_shake,
+    character_flash,
+    player_flash,
+    distance_to_Char,
 }
 enum class AdditionalPlayerData{
-    pos,
-    state,
+    position,
+    container,
     flash,
-    cameraShake,
-    characterFlash,
-    playerFlash,
-    distanceToChar,
+    camera_shake,
+    player_flash,
 }
